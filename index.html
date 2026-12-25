@@ -968,6 +968,31 @@
     .video-secret-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     #waxSealBtn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
     #envelopeBox { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  
+    /* ===== Día 25: caja de regalo (se desata dibujando un corazón) ===== */
+    .gift-stage { position: relative; width: min(320px, 100%); aspect-ratio: 1; margin: .25rem auto 0; }
+    .gift-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.18)); }
+    .gift-svg g { transform-box: fill-box; }
+    .gift-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 3; transition: opacity .45s; }
+    .gift-canvas.is-gone { opacity: 0; pointer-events: none; }
+    .gift-canvas.is-fade { opacity: 0; }
+    #giftBow { transform-origin: 50% 70%; }
+    #giftLid { transform-origin: 20% 80%; transition: transform .9s cubic-bezier(.3, 1.3, .5, 1); }
+    #giftTag { transform-origin: 20% 0%; transition: transform .9s ease-in, opacity .9s; }
+    #giftInside { opacity: 0; transition: opacity .8s .3s; }
+    .gift-hint { transform-box: fill-box; transform-origin: center; animation: giftHint 1.8s ease-in-out infinite; }
+    .gift-stage.is-untying #giftBow { animation: bowUntie .9s ease-in-out forwards; }
+    .gift-stage.is-untying #giftTag, .gift-stage.is-open #giftTag { transform: translate(46px, 70px) rotate(28deg); opacity: 0; }
+    .gift-stage.is-open #giftBow { opacity: 0; transform: translate(80px, -80px) rotate(35deg) scale(.5); }
+    .gift-stage.is-open #giftLid { transform: translate(-16px, -62px) rotate(-10deg); }
+    .gift-stage.is-open #giftInside { opacity: 1; }
+    .gift-stage.is-open .gift-hint { animation: none; }
+    .gift-stage.is-nope #giftBow { animation: bowNope .55s ease-in-out; }
+    .gift-stage.no-anim *, .gift-stage.no-anim { transition: none !important; animation: none !important; }
+    @keyframes giftHint { 0%,100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes bowUntie { 0% { transform: scale(1); opacity: 1; } 22% { transform: scale(1.07, .93) rotate(-4deg); } 44% { transform: scale(.9, 1.06) rotate(4deg); } 100% { transform: translate(80px, -80px) rotate(35deg) scale(.5); opacity: 0; } }
+    @keyframes bowNope { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
+    @media (prefers-reduced-motion: reduce) { .gift-hint, .gift-stage.is-untying #giftBow, .gift-stage.is-nope #giftBow { animation: none !important; } #giftLid, #giftTag, #giftInside { transition: none !important; } }
   </style>
   <script>try{if(localStorage.getItem('adviento_tema_rosa_azul')==='1')document.documentElement.classList.add('theme-pb');else if(localStorage.getItem('adviento_tema_verde')==='1')document.documentElement.classList.add('theme-gr');}catch(e){}</script>
 </head>
@@ -1936,6 +1961,65 @@
         </div>
       </div>
 
+
+      <!-- Día 25: caja de regalo (solo se muestra en días con interactive = 'gift') -->
+      <div id="modalGiftSection" class="hidden mb-4">
+        <div id="giftStage" class="gift-stage">
+          <svg viewBox="0 0 300 300" class="gift-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="gSheen" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity=".24" />
+                <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+                <stop offset="1" stop-color="#000" stop-opacity=".2" />
+              </linearGradient>
+              <radialGradient id="gGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#fff6c8" />
+                <stop offset="1" stop-color="#ffd27a" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="gKnot" cx=".35" cy=".3" r=".8">
+                <stop offset="0" stop-color="#fff" stop-opacity=".55" />
+                <stop offset="1" stop-color="#000" stop-opacity=".18" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="150" cy="278" rx="112" ry="11" fill="#000" opacity=".15" />
+            <g id="giftInside"><ellipse cx="150" cy="140" rx="92" ry="46" fill="url(#gGlow)" /></g>
+            <g id="giftBody">
+              <rect x="52" y="146" width="196" height="126" rx="7" style="fill:rgb(var(--c-brick))" />
+              <ellipse cx="150" cy="146" rx="96" ry="8" fill="#2c0c0c" />
+              <rect x="52" y="146" width="196" height="126" rx="7" fill="url(#gSheen)" />
+              <rect x="137" y="146" width="26" height="126" style="fill:rgb(var(--c-gold))" />
+              <rect x="137" y="146" width="26" height="126" fill="url(#gSheen)" />
+            </g>
+            <g id="giftLid">
+              <rect x="42" y="110" width="216" height="46" rx="7" style="fill:rgb(var(--c-brick-dark))" />
+              <rect x="42" y="110" width="216" height="46" rx="7" fill="url(#gSheen)" />
+              <rect x="137" y="110" width="26" height="46" style="fill:rgb(var(--c-gold))" />
+              <rect x="137" y="110" width="26" height="46" fill="url(#gSheen)" />
+            </g>
+            <g id="giftBow">
+              <path d="M146 112 L118 166 L133 161 L143 176 L158 118 Z" style="fill:rgb(var(--c-gold))" stroke="rgba(0,0,0,.22)" stroke-width="1.5" />
+              <path d="M154 112 L182 166 L167 161 L157 176 L142 118 Z" style="fill:rgb(var(--c-gold))" stroke="rgba(0,0,0,.22)" stroke-width="1.5" />
+              <path d="M150 108 C122 52 62 48 72 90 C78 116 124 116 150 108 Z" style="fill:rgb(var(--c-gold))" stroke="rgba(0,0,0,.25)" stroke-width="1.5" />
+              <path d="M150 108 C178 52 238 48 228 90 C222 116 176 116 150 108 Z" style="fill:rgb(var(--c-gold))" stroke="rgba(0,0,0,.25)" stroke-width="1.5" />
+              <path d="M142 104 C122 74 92 68 92 90" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3" stroke-linecap="round" />
+              <path d="M158 104 C178 74 208 68 208 90" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3" stroke-linecap="round" />
+              <circle cx="150" cy="108" r="14" style="fill:rgb(var(--c-gold))" stroke="rgba(0,0,0,.25)" stroke-width="1.5" />
+              <circle cx="150" cy="108" r="14" fill="url(#gKnot)" />
+              <path class="gift-hint" d="M150 114 C141 108 141 101 145.5 101 C148 101 150 103 150 104.5 C150 103 152 101 154.5 101 C159 101 159 108 150 114 Z" fill="#fff" />
+            </g>
+            <g id="giftTag">
+              <path d="M158 118 Q184 134 196 174" fill="none" stroke="rgba(60,40,20,.55)" stroke-width="1.6" />
+              <g transform="translate(-10 0) rotate(8 224 192)">
+                <rect x="170" y="174" width="106" height="36" rx="6" style="fill:rgb(var(--c-cream-paper))" stroke="rgba(0,0,0,.25)" stroke-width="1.2" />
+                <circle cx="179" cy="183" r="3.2" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2" />
+                <text x="229" y="197" text-anchor="middle" textLength="82" lengthAdjust="spacingAndGlyphs" class="font-hand" font-size="17" font-weight="700" style="fill:rgb(var(--c-brick))">Regalo sorpresa</text>
+              </g>
+            </g>
+          </svg>
+          <canvas id="giftCanvas" class="gift-canvas" aria-label="Caja de regalo"></canvas>
+        </div>
+      </div>
+
       <!-- Vale o cupón romántico canjeable -->
       <div id="modalCouponSection" class="coupon-ticket p-4 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2528,7 +2612,7 @@
 
       const STORAGE_KEY = 'adviento_naomi_pequenito_v2';
       // Versión de datos: al subirla se aplican los textos/fotos por defecto de este archivo y se reinicia el contador una sola vez
-      const DATA_VERSION = 33;
+      const DATA_VERSION = 36;
       const ADMIN_SESSION_KEY = 'adviento_admin_miratoncita';
       const ADMIN_SECRET = 'Miratoncita';
 
@@ -2989,18 +3073,20 @@
           {
             "day": 25,
             "category": "¡Feliz Navidad, Naomi! 🎄",
-            "title": "Nuestro mejor regalo: nosotros",
-            "message": "¡Feliz Navidad, mi Naomi preciosa! Gracias por abrir cada día de este calendario. Te amo con todo mi corazón hoy, mañana y todas las Navidades que nos faltan por vivir juntos.",
+            "title": "Regalo sorpresa",
+            "message": "Te quiero dar algo, espero que de corazón te guste, es algo sencillo. Te lo daré cuando nos veamos. Te amo ♥",
             "senderNickname": "de tu mejor amigo ♥",
-            "hasPhoto": true,
+            "hasPhoto": false,
             "photoUrl": "https://placehold.co/600x450/BA4336/F5EDE2?text=Recuerdo+Dia+25+%E2%99%A5",
             "photoCaption": "25 de diciembre: ¡Feliz Navidad, mi amor! ♥",
-            "hasCoupon": true,
+            "hasCoupon": false,
             "couponTitle": "Vale Supremo: Un año entero de citas y amor",
             "couponDesc": "Válido los 365 días del próximo año junto a tu pequeñito.",
-            "hasSong": true,
+            "hasSong": false,
             "songTitle": "Feliz Navidad — José Feliciano",
-            "songUrl": "https://open.spotify.com/search/Feliz%20Navidad"
+            "songUrl": "https://open.spotify.com/search/Feliz%20Navidad",
+            "hasVideo": false,
+            "interactive": "gift"
           }
         ]
       };
@@ -3290,6 +3376,27 @@
             const idxD24 = loaded.days.findIndex((x) => x.day === 24);
             if (defD24 && idxD24 > -1) loaded.days[idxD24] = normalizeDayObject(defD24, defD24);
             loaded.openedDays = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
+            loaded.dataVersion = 33;
+          }
+          // Versión 34: llega la caja de regalo del día 25
+          if (loaded.dataVersion < 34) {
+            const defD25 = DEFAULT_DATA.days.find((x) => x.day === 25);
+            const idxD25 = loaded.days.findIndex((x) => x.day === 25);
+            if (defD25 && idxD25 > -1) loaded.days[idxD25] = normalizeDayObject(defD25, defD25);
+            loaded.dataVersion = 34;
+          }
+          // Versión 35: nuevo mensaje de la carta del regalo (día 25); no toca nada más
+          if (loaded.dataVersion < 35) {
+            const defD25b = DEFAULT_DATA.days.find((x) => x.day === 25);
+            const curD25 = loaded.days.find((x) => x.day === 25);
+            if (defD25b && curD25) curD25.message = defD25b.message;
+            loaded.dataVersion = 35;
+          }
+          // Versión 36: la carta del regalo ahora dice que se lo dará cuando se vean
+          if (loaded.dataVersion < 36) {
+            const defD25c = DEFAULT_DATA.days.find((x) => x.day === 25);
+            const curD25c = loaded.days.find((x) => x.day === 25);
+            if (defD25c && curD25c) curD25c.message = defD25c.message;
             loaded.dataVersion = DATA_VERSION;
           }
           return loaded;
@@ -5996,6 +6103,231 @@
         cupsRenderReward();
       });
 
+      /* ----------------------------------------------------------------------
+         DÍA 25: CAJA DE REGALO (el moño se desata dibujando un corazón)
+         ---------------------------------------------------------------------- */
+// Reconocedor de corazón: invariante a posición, tamaño, dirección y número de trazos
+const GIFT_TEMPLATE = (() => {
+  const raw = [];
+  for (let k = 0; k <= 160; k++) {
+    const t = (k / 160) * Math.PI * 2;
+    raw.push([16 * Math.pow(Math.sin(t), 3), 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)]);
+  }
+  const xs = raw.map((p) => p[0]), ys = raw.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const pts = raw.map(([x, y]) => [(x - x0) / (x1 - x0), (y1 - y) / (y1 - y0)]);
+  const dip = pts.reduce((a, p) => (Math.abs(p[0] - 0.5) < 0.02 && p[1] < 0.5 ? p : a), pts[0]);
+  const lobeL = pts.filter((p) => p[0] < 0.5).reduce((a, p) => (p[1] < a[1] ? p : a), [0, 9]);
+  const lobeR = pts.filter((p) => p[0] > 0.5).reduce((a, p) => (p[1] < a[1] ? p : a), [0, 9]);
+  return { pts, dip, lobeL, lobeR, tip: [0.5, 1] };
+})();
+
+function giftHeartCheck(strokes, minSize) {
+  // 1) juntar y densificar los trazos
+  const dense = [];
+  strokes.forEach((st) => {
+    for (let k = 0; k < st.length; k++) {
+      dense.push(st[k]);
+      if (k + 1 < st.length) {
+        const a = st[k], b = st[k + 1];
+        const d = Math.hypot(b.x - a.x, b.y - a.y);
+        const n = Math.floor(d / 4);
+        for (let m = 1; m <= n; m++) dense.push({ x: a.x + ((b.x - a.x) * m) / (n + 1), y: a.y + ((b.y - a.y) * m) / (n + 1) });
+      }
+    }
+  });
+  if (dense.length < 24) return { ok: false, why: 'pocos puntos' };
+  const xs = dense.map((p) => p.x), ys = dense.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const w = maxX - minX, h = maxY - minY;
+  if (w < minSize || h < minSize) return { ok: false, why: 'muy pequeño' };
+  const ratio = w / h;
+  if (ratio < 0.6 || ratio > 1.7) return { ok: false, why: 'proporción' };
+  const U = dense.map((p) => [(p.x - minX) / w, (p.y - minY) / h]);
+  const near = (pt, set, r) => { for (let i = 0; i < set.length; i++) { if (Math.hypot(pt[0] - set[i][0], pt[1] - set[i][1]) <= r) return true; } return false; };
+  const T = GIFT_TEMPLATE;
+  const cov = T.pts.filter((p) => near(p, U, 0.15)).length / T.pts.length;
+  const prec = U.filter((p) => near(p, T.pts, 0.2)).length / U.length;
+  const hasDip = near(T.dip, U, 0.17), hasTip = near(T.tip, U, 0.15);
+  const hasL = near(T.lobeL, U, 0.16), hasR = near(T.lobeR, U, 0.16);
+  // largo recorrido (normalizado) frente al del corazón: evita que un garabato lleno de rayas cuente
+  let userLen = 0;
+  strokes.forEach((st) => { for (let k = 1; k < st.length; k++) userLen += Math.hypot((st[k].x - st[k - 1].x) / w, (st[k].y - st[k - 1].y) / h); });
+  let tplLen = 0;
+  for (let k = 1; k < T.pts.length; k++) tplLen += Math.hypot(T.pts[k][0] - T.pts[k - 1][0], T.pts[k][1] - T.pts[k - 1][1]);
+  const lenRatio = userLen / tplLen;
+  const ok = cov >= 0.78 && prec >= 0.8 && lenRatio <= 2.3 && hasDip && hasTip && hasL && hasR;
+  return { ok, cov: +cov.toFixed(2), prec: +prec.toFixed(2), len: +lenRatio.toFixed(2), hasDip, hasTip, hasL, hasR };
+}
+
+      const GIFT_KEY = 'adviento_naomi_regalo';
+      let giftOpened = false;
+      let giftStrokes = [];
+      let giftDrawing = false;
+      let giftTimer = null;
+      let giftBound = false;
+
+      function giftSizeCanvas() {
+        const canvas = document.getElementById('giftCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = canvas.clientWidth || 300;
+        const h = canvas.clientHeight || 300;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function giftClearStrokes() {
+        const canvas = document.getElementById('giftCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        canvas.classList.remove('is-fade');
+        giftStrokes = [];
+      }
+
+      function giftRevealNote(animate) {
+        const box = document.getElementById('modalMessageBox');
+        box.classList.remove('hidden', 'doors-reveal');
+        if (animate) {
+          void box.offsetWidth;
+          box.classList.add('doors-reveal');
+          setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 350);
+        }
+      }
+
+      function giftBurst() {
+        const stage = document.getElementById('giftStage');
+        const symbols = ['♥', '💗', '✨', '♥', '💛', '✨', '♥', '💗', '✨', '♥'];
+        symbols.forEach((sym, k) => {
+          const b = document.createElement('span');
+          b.className = 'tree-burst';
+          b.textContent = sym;
+          b.style.left = '50%';
+          b.style.top = '48%';
+          b.style.fontSize = '22px';
+          const ang = -Math.PI / 2 + ((k - 4.5) / 10) * Math.PI * 1.4 + (Math.random() - 0.5) * 0.3;
+          const dist = 100 + Math.random() * 60;
+          b.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+          b.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+          stage.appendChild(b);
+          setTimeout(() => b.remove(), 1000);
+        });
+      }
+
+      function giftUnfasten() {
+        if (giftOpened) return;
+        giftOpened = true;
+        try { localStorage.setItem(GIFT_KEY, '1'); } catch (e) {}
+        const stage = document.getElementById('giftStage');
+        const canvas = document.getElementById('giftCanvas');
+        canvas.classList.add('is-gone');
+        stage.classList.add('is-untying');
+        playHolidayChime('first');
+        try { if (navigator.vibrate) navigator.vibrate([50, 40, 50, 40, 90]); } catch (e) {}
+        setTimeout(() => {
+          stage.classList.remove('is-untying');
+          stage.classList.add('is-open');
+          giftBurst();
+          spawnSparkles(stage);
+        }, 950);
+        setTimeout(() => giftRevealNote(true), 2000);
+      }
+
+      function giftNope() {
+        const stage = document.getElementById('giftStage');
+        const canvas = document.getElementById('giftCanvas');
+        stage.classList.remove('is-nope');
+        void stage.offsetWidth;
+        stage.classList.add('is-nope');
+        canvas.classList.add('is-fade');
+        setTimeout(() => { stage.classList.remove('is-nope'); giftClearStrokes(); }, 520);
+      }
+
+      function giftEvaluate() {
+        giftTimer = null;
+        if (giftOpened) return;
+        const canvas = document.getElementById('giftCanvas');
+        const total = giftStrokes.reduce((n, st) => n + st.length, 0);
+        if (total < 8) { giftClearStrokes(); return; }
+        const res = giftHeartCheck(giftStrokes, canvas.clientWidth * 0.22);
+        if (res.ok) giftUnfasten();
+        else giftNope();
+      }
+
+      function giftBind() {
+        if (giftBound) return;
+        giftBound = true;
+        const canvas = document.getElementById('giftCanvas');
+        const pos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+        canvas.addEventListener('pointerdown', (e) => {
+          if (giftOpened) return;
+          e.preventDefault();
+          if (giftTimer) { clearTimeout(giftTimer); giftTimer = null; }
+          canvas.classList.remove('is-fade');
+          giftDrawing = true;
+          canvas.setPointerCapture(e.pointerId);
+          giftStrokes.push([pos(e)]);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+          if (!giftDrawing || giftOpened) return;
+          e.preventDefault();
+          const st = giftStrokes[giftStrokes.length - 1];
+          const p = pos(e);
+          const last = st[st.length - 1];
+          if (Math.hypot(p.x - last.x, p.y - last.y) < 2) return;
+          const ctx = canvas.getContext('2d');
+          ctx.strokeStyle = 'rgba(255, 214, 110, 0.95)';
+          ctx.shadowColor = 'rgba(255, 120, 170, 0.9)';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          st.push(p);
+        });
+        const end = () => {
+          if (!giftDrawing) return;
+          giftDrawing = false;
+          if (giftTimer) clearTimeout(giftTimer);
+          giftTimer = setTimeout(giftEvaluate, 900); // por si hace el corazón en dos trazos
+        };
+        canvas.addEventListener('pointerup', end);
+        canvas.addEventListener('pointercancel', end);
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
+
+      function setupGiftForDay() {
+        const stage = document.getElementById('giftStage');
+        const canvas = document.getElementById('giftCanvas');
+        if (giftTimer) { clearTimeout(giftTimer); giftTimer = null; }
+        giftDrawing = false;
+        giftStrokes = [];
+        stage.classList.remove('is-untying', 'is-open', 'is-nope', 'no-anim');
+        canvas.classList.remove('is-gone', 'is-fade');
+        document.getElementById('modalMessageBox').classList.remove('doors-reveal');
+        try { giftOpened = localStorage.getItem(GIFT_KEY) === '1'; } catch (e) { giftOpened = false; }
+        giftBind();
+        if (giftOpened) {
+          stage.classList.add('no-anim', 'is-open');
+          canvas.classList.add('is-gone');
+          setTimeout(() => stage.classList.remove('no-anim'), 60);
+        } else {
+          giftSizeCanvas();
+        }
+      }
+
       const CANDLE_TAPS_NEEDED = 30;
       const CANDLE_DONE_KEY = 'adviento_naomi_vela_apagada';
       let candleTaps = 0;
@@ -6248,6 +6580,17 @@
           cups.run += 1;
         }
 
+        // Día interactivo: caja de regalo (la nota aparece al desatar el moño)
+        const giftSection = document.getElementById('modalGiftSection');
+        const isGiftDay = dayObj.interactive === 'gift';
+        if (isGiftDay) {
+          giftSection.classList.remove('hidden');
+          setupGiftForDay();
+          document.getElementById('modalTitle').classList.add('hidden');
+        } else {
+          giftSection.classList.add('hidden');
+        }
+
         // Día interactivo: vela (el mensaje aparece al apagarla)
         const candleSection = document.getElementById('modalCandleSection');
         if (dayObj.interactive === 'candle') {
@@ -6260,7 +6603,7 @@
         }
 
         // Día del pino: solo se muestra el árbol (sin el mensaje del día)
-        if (isTreeDay || dayObj.interactive === 'cake' || (isDoorsDay && !doorsChoice) || (isHeartDay && !heartRevealed) || (isScratchDay && !scratchDone)) document.getElementById('modalMessageBox').classList.add('hidden');
+        if (isTreeDay || dayObj.interactive === 'cake' || (isDoorsDay && !doorsChoice) || (isHeartDay && !heartRevealed) || (isScratchDay && !scratchDone) || (isGiftDay && !giftOpened)) document.getElementById('modalMessageBox').classList.add('hidden');
 
         // Navegación entre días desbloqueados
         const prevBtn = document.getElementById('prevDayBtn');
@@ -6809,7 +7152,7 @@
         document.getElementById('confirmResetBtn').addEventListener('click', () => {
           appState.openedDays = [];
           appState.redeemedCoupons = [];
-          try { localStorage.removeItem(CANDLE_DONE_KEY); localStorage.removeItem(TREE_KEY); localStorage.removeItem(PUZZLE_KEY); localStorage.removeItem(CAKE_KEY); localStorage.removeItem(DOORS_KEY); localStorage.removeItem(HEART_KEY); localStorage.removeItem(SCRATCH_KEY); localStorage.removeItem(BEAR_KEY); localStorage.removeItem(CUPS_KEY); } catch (e) {}
+          try { localStorage.removeItem(CANDLE_DONE_KEY); localStorage.removeItem(TREE_KEY); localStorage.removeItem(PUZZLE_KEY); localStorage.removeItem(CAKE_KEY); localStorage.removeItem(DOORS_KEY); localStorage.removeItem(HEART_KEY); localStorage.removeItem(SCRATCH_KEY); localStorage.removeItem(BEAR_KEY); localStorage.removeItem(CUPS_KEY); localStorage.removeItem(GIFT_KEY); } catch (e) {}
           saveState();
           renderAdventGrid();
           document.getElementById('confirmResetArea').classList.add('hidden');
